@@ -1,4 +1,4 @@
--- HIZOLON PRIVAT SS+ v16 | позиция + методы + камера (Scriptable) + noclip + переливание
+-- PRIVAT SS+ v17 | позиция + методы + камера (Scriptable) + noclip + переливание
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
@@ -30,12 +30,12 @@ local CONFIG = {
     HIGHLIGHT_COLOR_2 = Color3.fromRGB(255, 0, 0),
     HIGHLIGHT_FILL_TRANSPARENCY = 0.7,
     HIGHLIGHT_PULSE_SPEED = 2.0,
-    POSITION_MODE = "Below", 
+    POSITION_MODE = "Below",
 }
 
 local GUI_W, GUI_H = 210, 286
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "ScriptHizolonPrivatSSPlus"
+ScreenGui.Name = "PrivatSSPlus"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
@@ -598,7 +598,6 @@ local function TeleportToSelectedPlayer()
     myHRP.CFrame = CFrame.new(pos)
     myHRP.AssemblyLinearVelocity = Vector3.zero
     myHRP.AssemblyAngularVelocity = Vector3.zero
-    Message("HIZOLON SS+", "Телепорт к " .. SelectedTarget.Name, 2)
 end
 
 local noclipEnabled = false
@@ -675,7 +674,7 @@ local function ApplyTargetHighlight(plr)
     ClearTargetHighlight()
     if not plr or not plr.Character then return end
     local hl = Instance.new("Highlight")
-    hl.Name = "HizolonTargetHighlight"
+    hl.Name = "TargetHighlight"
     hl.FillColor = CONFIG.HIGHLIGHT_COLOR
     hl.OutlineColor = CONFIG.HIGHLIGHT_COLOR
     hl.FillTransparency = CONFIG.HIGHLIGHT_FILL_TRANSPARENCY
@@ -794,9 +793,9 @@ local function RefreshPlayerList()
     PlayerScrollFrame.CanvasSize = UDim2.new(0,0,0,y+4)
 end
 
-local function Message(t,x,d)
+local function notify(t, x, d)
     pcall(function()
-        StarterGui:SetCore("SendNotification", {Title=t, Text=x, Duration=d or 5})
+        StarterGui:SetCore("SendNotification", {Title=t, Text=x, Duration=d or 4})
     end)
 end
 
@@ -847,7 +846,6 @@ local function StartBackstab()
     ToggleButton.Text = "STOP"
     ToggleButton.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
     UpdateStatus()
-    Message("HIZOLON SS+", "Режим: " .. CONFIG.POSITION_MODE, 2)
     Positioner.teleport()
     PositionConnection = RunService.PreSimulation:Connect(function()
         pcall(Positioner.teleport)
@@ -867,7 +865,6 @@ local function StopBackstab()
     ToggleButton.Text = "START"
     ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
     resetHistory(); UpdateStatus()
-    Message("HIZOLON SS+", "Остановлено", 2)
 end
 
 ToggleButton.MouseButton1Click:Connect(function()
@@ -938,13 +935,24 @@ CloseButton.MouseButton1Click:Connect(function()
 end)
 
 table.insert(CleanupConnections, Players.PlayerAdded:Connect(function() task.wait(0.5); RefreshPlayerList() end))
+
 table.insert(CleanupConnections, Players.PlayerRemoving:Connect(function(p)
     if SelectedTarget == p then
-        SelectedTarget = nil
+        local name = SelectedTarget.Name
+        local wasActive = BackstabActive
+        if wasActive then
+            StopBackstab()
+        end
         ClearTargetHighlight()
-        if BackstabActive then StopBackstab() end
+        SelectedTarget = nil
+        task.wait(0.1)
+        RefreshPlayerList()
+        UpdateStatus()
+        notify("Цель вышла", (wasActive and "Скрипт остановлен. " or "") .. "Игрок " .. name .. " покинул сервер", 5)
+    else
+        task.wait(0.1)
+        RefreshPlayerList()
     end
-    task.wait(0.1); RefreshPlayerList(); UpdateStatus()
 end))
 
 CharacterConnection = Player.CharacterAdded:Connect(function(char)
@@ -974,4 +982,3 @@ RefreshPlayerList()
 RefreshDropdown()
 RefreshPositionList()
 UpdateStatus()
-Message("HIZOLON SS+", "Загружено. Выбери цель → START", 3)
