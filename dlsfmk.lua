@@ -1,5 +1,4 @@
 -- HIZOLON PRIVAT SS+ v16 | позиция + методы + камера (Scriptable) + noclip + переливание
--- ============================================================
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
@@ -8,9 +7,6 @@ local CoreGui = game:GetService("CoreGui")
 local Workspace = game:GetService("Workspace")
 local Player = Players.LocalPlayer
 
--- ============================================================
--- CONFIG
--- ============================================================
 local CONFIG = {
     BELOW_STUDS = 6,
     BEHIND_STUDS = 4,
@@ -34,12 +30,9 @@ local CONFIG = {
     HIGHLIGHT_COLOR_2 = Color3.fromRGB(255, 0, 0),
     HIGHLIGHT_FILL_TRANSPARENCY = 0.7,
     HIGHLIGHT_PULSE_SPEED = 2.0,
-    POSITION_MODE = "Below", -- "Below" | "Behind" | "Above"
+    POSITION_MODE = "Below", 
 }
 
--- ============================================================
--- GUI (210×286)
--- ============================================================
 local GUI_W, GUI_H = 210, 286
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "ScriptHizolonPrivatSSPlus"
@@ -79,7 +72,6 @@ Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Position = UDim2.new(0, 7, 0, 0)
 Title.Parent = TitleBar
 
--- Кнопка X (без скругления)
 local CloseButton = Instance.new("TextButton")
 CloseButton.Position = UDim2.new(1, -21, 0, 0)
 CloseButton.Size = UDim2.new(0, 21, 0, 21)
@@ -91,7 +83,6 @@ CloseButton.Font = Enum.Font.SourceSansBold
 CloseButton.TextSize = 11
 CloseButton.Parent = TitleBar
 
--- Кнопка - (без скругления)
 local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Name = "Minimize"
 MinimizeButton.Position = UDim2.new(1, -42, 0, 0)
@@ -127,7 +118,6 @@ StatusLabel.TextSize = 11
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 StatusLabel.Parent = MainFrame
 
--- Список игроков (широкий)
 local SelectionFrame = Instance.new("Frame")
 SelectionFrame.Position = UDim2.new(0, 5, 0, 46)
 SelectionFrame.Size = UDim2.new(1, -10, 0, 108)
@@ -146,7 +136,6 @@ PlayerScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(255, 80, 80)
 PlayerScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
 PlayerScrollFrame.Parent = SelectionFrame
 
--- START / STOP
 local ToggleButton = Instance.new("TextButton")
 ToggleButton.Position = UDim2.new(0, 7, 0, 158)
 ToggleButton.Size = UDim2.new(1, -14, 0, 26)
@@ -159,7 +148,6 @@ ToggleButton.TextSize = 12
 ToggleButton.Parent = MainFrame
 local ToggleCorner = Instance.new("UICorner"); ToggleCorner.CornerRadius = UDim.new(0, 4); ToggleCorner.Parent = ToggleButton
 
--- Позиция + Телепорт
 local PositionButton = Instance.new("TextButton")
 PositionButton.Position = UDim2.new(0, 7, 0, 188)
 PositionButton.Size = UDim2.new(0.5, -8, 0, 22)
@@ -184,7 +172,6 @@ TeleportToPlayerButton.TextSize = 10
 TeleportToPlayerButton.Parent = MainFrame
 local TeleportCorner = Instance.new("UICorner"); TeleportCorner.CornerRadius = UDim.new(0, 4); TeleportCorner.Parent = TeleportToPlayerButton
 
--- Метод вычисления
 local DropdownLabel = Instance.new("TextLabel")
 DropdownLabel.Position = UDim2.new(0, 7, 0, 214)
 DropdownLabel.Size = UDim2.new(1, -14, 0, 14)
@@ -219,7 +206,6 @@ ArrowLabel.Font = Enum.Font.SourceSansBold
 ArrowLabel.TextSize = 12
 ArrowLabel.Parent = DropdownButton
 
--- Выпадающий список методов
 local DROPDOWN_VISIBLE = 4
 local ITEM_H = 20
 local DropdownFrame = Instance.new("Frame")
@@ -243,7 +229,6 @@ DropdownScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 DropdownScroll.ZIndex = 11
 DropdownScroll.Parent = DropdownFrame
 
--- Мини-селектор позиции
 local PositionFrame = Instance.new("Frame")
 PositionFrame.Position = UDim2.new(0, 7, 0, 188 - (3 * 20 + 4) - 2)
 PositionFrame.Size = UDim2.fromOffset(110, 3 * 20 + 4)
@@ -301,7 +286,6 @@ PositionButton.MouseButton1Click:Connect(function()
     RefreshPositionList()
 end)
 
--- ============================================================
 local SelectedTarget, PlayerButtons
 local BackstabActive = false
 local PositionConnection, CharacterConnection, CameraConnection
@@ -328,9 +312,6 @@ local function getHRP(plr)
     return plr.Character:FindFirstChild("HumanoidRootPart")
 end
 
--- ============================================================
--- POSITIONER
--- ============================================================
 local Positioner = {}
 local targetHistory, HISTORY_MAX = {}, 40
 local lastHistoryTarget = nil
@@ -620,9 +601,6 @@ local function TeleportToSelectedPlayer()
     Message("HIZOLON SS+", "Телепорт к " .. SelectedTarget.Name, 2)
 end
 
--- ============================================================
--- NOCLIP
--- ============================================================
 local noclipEnabled = false
 local NoclipConnection = nil
 local floatName = "HumanoidRootPart"
@@ -686,9 +664,6 @@ local function noclipDisable()
     end
 end
 
--- ============================================================
--- Подсветка цели (переливание оранжевый <-> красный)
--- ============================================================
 local function ClearTargetHighlight()
     if TargetHighlight then
         pcall(function() TargetHighlight:Destroy() end)
@@ -729,7 +704,6 @@ task.spawn(function()
     end
 end)
 
--- ============================================================
 local function UpdateStatus()
     local modeNames = { Below = "ПОД", Behind = "ЗА", Above = "НАД" }
     if BackstabActive then
@@ -748,9 +722,6 @@ local function UpdateStatus()
     end
 end
 
--- ============================================================
--- Список игроков
--- ============================================================
 local function RefreshPlayerList()
     for _, child in pairs(PlayerScrollFrame:GetChildren()) do child:Destroy() end
     PlayerButtons = {}
@@ -829,10 +800,7 @@ local function Message(t,x,d)
     end)
 end
 
--- ============================================================
--- Привязка камеры (Scriptable — вручную каждый кадр)
--- ============================================================
-local CameraOffset = Vector3.new(0, 12, 30) -- в 3 раза дальше от цели
+local CameraOffset = Vector3.new(0, 12, 30)
 
 local function bindCameraToTarget()
     if not SelectedTarget then return end
@@ -856,9 +824,6 @@ local function unbindCamera()
     end
 end
 
--- ============================================================
--- START/STOP
--- ============================================================
 local function StartBackstab()
     if BackstabActive then return end
     if not SelectedTarget then
@@ -911,7 +876,6 @@ end)
 
 TeleportToPlayerButton.MouseButton1Click:Connect(TeleportToSelectedPlayer)
 
--- Дропдаун методов
 local dropdownOpen = false
 local methodButtons = {}
 local predictMethods = {
@@ -992,7 +956,6 @@ CharacterConnection = Player.CharacterAdded:Connect(function(char)
     end
 end)
 
--- Респавн цели — обновить подсветку/камеру
 task.spawn(function()
     while ScreenGui.Parent do
         task.wait(1)
